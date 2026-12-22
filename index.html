@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Packwright</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pine-900:#1A2E25;--pine-800:#2B4C3F;--pine-700:#3D6B58;--pine-600:#4F7E69;--sage-300:#8BB0A2;--sage-200:#BACFC7;--sage-100:#D8E8E3;--sage-50:#EDF3F1;--ochre:#9B6B1A;--ochre-bg:#F5EDD8;--bg:#E9ECEB;--surface:#FFFFFF;--surface-2:#F4F6F5;--border:#C8D2CE;--border-light:#DDE6E3;--text:#1A2420;--text-2:#4A5E58;--text-3:#8A9E98;--danger:#9B2B2B;--danger-bg:#FAEAEA;--success:#2D5C3A;--radius:7px;--radius-lg:12px;--sh:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05);--sh-md:0 4px 14px rgba(0,0,0,.09);--sh-lg:0 8px 32px rgba(0,0,0,.13);--transition:150ms ease;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Space Grotesk',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.55;}
+#app{display:flex;flex-direction:column;min-height:100vh;}
+header{background:var(--pine-800);padding:0 28px;display:flex;align-items:stretch;gap:40px;}
+.brand{display:flex;align-items:center;padding:18px 0;flex-shrink:0;}
+.brand-name{font-size:22px;font-weight:700;color:#fff;letter-spacing:-.3px;}
+.brand-sub{font-size:13px;font-weight:400;color:var(--sage-300);margin-left:8px;}
+nav{display:flex;gap:2px;align-items:flex-end;flex:1;}
+.nav-tab{background:transparent;border:none;color:var(--sage-300);font-family:inherit;font-size:14px;font-weight:500;padding:14px 20px 12px;cursor:pointer;border-bottom:3px solid transparent;transition:color var(--transition),border-color var(--transition);white-space:nowrap;}
+.nav-tab:hover{color:#fff;}.nav-tab.active{color:#fff;border-bottom-color:var(--sage-300);}
+main{flex:1;max-width:1120px;width:100%;margin:0 auto;padding:32px 28px 60px;}
+.tab-panel{display:none;}.tab-panel.active{display:block;}
+.page-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+.page-head h2{font-size:22px;font-weight:600;color:var(--pine-900);}
+.page-head p{font-size:14px;color:var(--text-2);margin-top:3px;}
+.subtabs{display:flex;gap:4px;margin-bottom:20px;background:var(--surface-2);border:1px solid var(--border-light);border-radius:var(--radius);padding:4px;width:fit-content;}
+.subtab{background:transparent;border:none;font-family:inherit;font-size:13.5px;font-weight:500;color:var(--text-2);padding:7px 18px;border-radius:5px;cursor:pointer;transition:all var(--transition);}
+.subtab:hover{color:var(--text);background:var(--border-light);}.subtab.active{background:var(--pine-800);color:#fff;}
+.btn{display:inline-flex;align-items:center;gap:7px;font-family:inherit;font-size:14px;font-weight:500;padding:9px 18px;border-radius:var(--radius);border:none;cursor:pointer;transition:all var(--transition);white-space:nowrap;}
+.btn-primary{background:var(--pine-800);color:#fff;}.btn-primary:hover{background:var(--pine-700);}
+.btn-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border);}.btn-secondary:hover{background:var(--surface-2);border-color:var(--sage-300);}
+.btn-ghost{background:transparent;color:var(--text-2);padding:7px 10px;}.btn-ghost:hover{background:var(--surface-2);color:var(--text);}
+.btn-danger{background:var(--danger-bg);color:var(--danger);border:1px solid #E8BABA;}.btn-danger:hover{background:#F3D3D3;}
+.table-wrap{background:var(--surface);border:1px solid var(--border-light);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--sh);}
+table{width:100%;border-collapse:collapse;}
+thead th{background:var(--surface-2);font-size:12.5px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.6px;padding:11px 16px;text-align:left;border-bottom:1px solid var(--border-light);}
+tbody tr{border-bottom:1px solid var(--border-light);transition:background var(--transition);}
+tbody tr:last-child{border-bottom:none;}tbody tr:hover{background:var(--sage-50);}
+td{padding:12px 16px;font-size:14px;vertical-align:middle;}
+td.w-num{font-weight:600;color:var(--ochre);font-size:13px;}
+td.w-muted{color:var(--text-3);font-size:13px;}
+.td-actions{display:flex;gap:4px;justify-content:flex-end;}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-3);}
+.empty-state svg{opacity:.35;margin-bottom:16px;display:block;margin-left:auto;margin-right:auto;}
+.empty-state h3{font-size:16px;font-weight:600;color:var(--text-2);margin-bottom:8px;}
+.empty-state p{font-size:14px;max-width:340px;margin:0 auto 20px;}
+.stats-bar{display:flex;gap:24px;margin-bottom:20px;flex-wrap:wrap;}
+.stat{display:flex;flex-direction:column;gap:2px;}
+.stat-value{font-size:24px;font-weight:600;color:var(--pine-800);line-height:1.1;}
+.stat-label{font-size:12px;font-weight:500;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px;}
+.badge{display:inline-block;font-size:11.5px;font-weight:500;padding:2px 9px;border-radius:4px;background:var(--sage-100);color:var(--pine-700);}
+.badge-cycling{background:#E6EEFF;color:#2D4BAF;}.badge-hiking{background:#E9F5E9;color:#2D5C2D;}
+.badge-sleep{background:#F0EBF8;color:#5B3487;}.badge-safety{background:#FEF0E7;color:#8B4513;}
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,32,28,.48);backdrop-filter:blur(3px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .2s;}
+.modal-backdrop.open{opacity:1;}
+.modal{background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--sh-lg);width:100%;max-width:580px;max-height:calc(100vh - 60px);overflow-y:auto;transform:translateY(10px);transition:transform .2s;}
+.modal-backdrop.open .modal{transform:translateY(0);}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:22px 24px 18px;border-bottom:1px solid var(--border-light);position:sticky;top:0;background:var(--surface);z-index:1;}
+.modal-head h3{font-size:18px;font-weight:600;}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-3);line-height:1;padding:4px;border-radius:4px;transition:color var(--transition);}
+.modal-close:hover{color:var(--text);background:var(--surface-2);}
+.modal-body{padding:24px;}.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px 20px;border-top:1px solid var(--border-light);}
+.form-row{margin-bottom:18px;}.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;}
+label{display:block;font-size:13px;font-weight:600;color:var(--text-2);margin-bottom:6px;}
+input[type=text],input[type=number],select,textarea{width:100%;font-family:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);transition:border-color var(--transition);outline:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--pine-700);box-shadow:0 0 0 3px rgba(61,107,88,.12);}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238A9E98' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:calc(100% - 12px) center;padding-right:34px;}
+textarea{resize:vertical;min-height:70px;}
+.hint{font-size:12px;color:var(--text-3);margin-top:5px;}
+.checkbox-row{display:flex;align-items:center;gap:9px;cursor:pointer;}
+.checkbox-row input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--pine-800);}
+.checkbox-row span{font-size:14px;color:var(--text);}
+.generate-layout{display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start;}
+.trip-form-card{background:var(--surface);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:24px;box-shadow:var(--sh);position:sticky;top:24px;}
+.trip-form-card h3{font-size:16px;font-weight:600;margin-bottom:20px;color:var(--pine-900);}
+.results-panel{min-height:200px;}
+.gen-category{margin-bottom:24px;}
+.gen-cat-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.gen-cat-name{font-size:13px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.6px;}
+.gen-cat-count{font-size:12px;color:var(--text-3);}
+.gen-items{background:var(--surface);border:1px solid var(--border-light);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--sh);}
+.gen-item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--border-light);font-size:14px;transition:background var(--transition);}
+.gen-item:last-child{border-bottom:none;}.gen-item:hover{background:var(--sage-50);}
+.gen-item-remove{background:none;border:none;color:var(--text-3);cursor:pointer;padding:2px 6px;border-radius:4px;font-size:18px;line-height:1;margin-left:auto;flex-shrink:0;transition:color var(--transition),background var(--transition);}
+.gen-item-remove:hover{color:var(--danger);background:var(--danger-bg);}
+.gen-item-name{flex:1;color:var(--text);}
+.gen-item-weight{font-size:13px;font-weight:600;color:var(--ochre);min-width:60px;text-align:right;}
+.gen-item-shared{font-size:11.5px;background:var(--ochre-bg);color:var(--ochre);padding:2px 8px;border-radius:4px;font-weight:500;}
+.results-summary{background:var(--pine-800);color:#fff;border-radius:var(--radius-lg);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:24px;flex-wrap:wrap;}
+.results-summary .s-row{display:flex;gap:32px;}
+.results-summary .s-item{display:flex;flex-direction:column;}
+.results-summary .s-val{font-size:22px;font-weight:700;line-height:1.1;}
+.results-summary .s-lab{font-size:12px;color:var(--sage-300);font-weight:400;margin-top:2px;}
+.results-actions{display:flex;gap:10px;}
+.lists-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:28px;}
+.list-card{background:var(--surface);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--sh);cursor:pointer;transition:all var(--transition);}
+.list-card:hover{border-color:var(--sage-300);box-shadow:var(--sh-md);transform:translateY(-1px);}
+.list-card-name{font-size:16px;font-weight:600;margin-bottom:6px;color:var(--pine-900);}
+.list-card-meta{font-size:13px;color:var(--text-2);margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;}
+.progress-bar{height:5px;background:var(--border-light);border-radius:3px;overflow:hidden;margin-bottom:8px;}
+.progress-fill{height:100%;background:var(--pine-700);border-radius:3px;transition:width .3s;}
+.progress-label{font-size:12px;color:var(--text-3);}
+.list-detail{background:var(--surface);border:1px solid var(--border-light);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--sh-md);}
+.list-detail-head{background:var(--pine-800);color:#fff;padding:20px 24px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.list-detail-head h3{font-size:20px;font-weight:700;}
+.list-detail-head p{font-size:14px;color:var(--sage-300);margin-top:3px;}
+.list-category-section{border-bottom:1px solid var(--border-light);}
+.list-category-section:last-child{border-bottom:none;}
+.list-cat-header{display:flex;align-items:center;gap:10px;padding:14px 20px 10px;background:var(--surface-2);font-size:12.5px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border-light);}
+.list-check-item{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--border-light);transition:background var(--transition);}
+.list-check-item:last-child{border-bottom:none;}
+.list-check-item.packed{background:#F5FBF7;}
+.list-check-item input[type=checkbox]{width:18px;height:18px;cursor:pointer;accent-color:var(--pine-800);flex-shrink:0;}
+.list-check-name{flex:1;font-size:14px;transition:color var(--transition);}
+.list-check-item.packed .list-check-name{color:var(--text-3);text-decoration:line-through;text-decoration-color:var(--sage-300);}
+.list-check-weight{font-size:13px;font-weight:600;color:var(--ochre);}
+.shared-tag{font-size:11.5px;background:var(--ochre-bg);color:var(--ochre);padding:2px 8px;border-radius:4px;font-weight:500;}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--pine-900);color:#fff;padding:12px 24px;border-radius:8px;font-size:14px;font-weight:500;box-shadow:var(--sh-md);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:999;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+@media(max-width:780px){.generate-layout{grid-template-columns:1fr;}.trip-form-card{position:static;}.form-row-2{grid-template-columns:1fr;}header{flex-direction:column;padding:16px;gap:0;}nav{overflow-x:auto;}main{padding:20px 16px 48px;}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="brand"><span class="brand-name">Packwright</span><span class="brand-sub">gear system</span></div>
+  <nav>
+    <button class="nav-tab active" data-tab="gear">Gear database</button>
+    <button class="nav-tab" data-tab="generate">Generate list</button>
+    <button class="nav-tab" data-tab="lists">Saved lists</button>
+  </nav>
+</header>
+<main>
+<section id="tab-gear" class="tab-panel active">
+  <div class="page-head">
+    <div><h2>Gear database</h2><p>Your personal inventory — gear items and containers tracked by weight, volume, and conditions.</p></div>
+    <button class="btn btn-primary" id="btn-add-item"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Add item</button>
+  </div>
+  <div id="gear-stats" class="stats-bar"></div>
+  <div class="subtabs" id="gear-subtabs">
+    <button class="subtab active" data-subtab="gear-items">Gear</button>
+    <button class="subtab" data-subtab="containers">Containers &amp; bags</button>
+  </div>
+  <div id="subtab-gear-items">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Name</th><th>Category</th><th>Weight</th><th>Volume</th><th>Temp condition</th><th>Activity</th><th>Sleep</th><th>Shareable</th><th></th></tr></thead>
+      <tbody id="gear-tbody"></tbody>
+    </table></div>
+  </div>
+  <div id="subtab-containers" style="display:none">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Name</th><th>Category</th><th>Weight</th><th>Capacity</th><th>Activity</th><th>Notes</th><th></th></tr></thead>
+      <tbody id="containers-tbody"></tbody>
+    </table></div>
+  </div>
+</section>
+<section id="tab-generate" class="tab-panel">
+  <div class="page-head">
+    <div><h2>Generate a pack list</h2><p>Configure your trip and Packwright will select the right gear from your database.</p></div>
+  </div>
+  <div class="generate-layout">
+    <div class="trip-form-card">
+      <h3>Trip details</h3>
+      <div class="form-row"><label for="trip-name">Trip name</label><input type="text" id="trip-name" placeholder="e.g. Ardennes weekend"></div>
+      <div class="form-row-2">
+        <div><label for="trip-nights">Nights</label><input type="number" id="trip-nights" value="3" min="1" max="60"></div>
+        <div><label for="trip-group">Group size</label><input type="number" id="trip-group" value="1" min="1" max="20"></div>
+      </div>
+      <div class="form-row"><label for="trip-sleep">Sleep type</label>
+        <select id="trip-sleep"><option value="tent">Tent</option><option value="indoor">Indoor (hut / hotel)</option><option value="mixed">Mixed</option></select>
+      </div>
+      <div class="form-row"><label for="trip-activity">Activity</label>
+        <select id="trip-activity"><option value="hiking">Hiking</option><option value="cycling">Cycling</option><option value="both">Hiking + cycling</option></select>
+      </div>
+      <div class="form-row-2">
+        <div><label for="trip-min-temp">Min night temp (&deg;C)</label><input type="number" id="trip-min-temp" value="8" step="1"></div>
+        <div><label for="trip-max-temp">Max day temp (&deg;C)</label><input type="number" id="trip-max-temp" value="22" step="1"></div>
+      </div>
+      <button class="btn btn-primary" id="btn-generate" style="width:100%;justify-content:center;margin-top:4px">Generate pack list</button>
+    </div>
+    <div class="results-panel" id="results-panel">
+      <div class="empty-state" id="results-empty">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><rect x="8" y="8" width="32" height="36" rx="4" stroke="#8A9E98" stroke-width="2"/><path d="M16 20h16M16 27h10" stroke="#8A9E98" stroke-width="1.5" stroke-linecap="round"/><circle cx="37" cy="37" r="8" fill="#E9ECEB" stroke="#8A9E98" stroke-width="1.5"/><path d="M34 37h6M37 34v6" stroke="#8A9E98" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <h3>No list generated yet</h3><p>Fill in your trip details on the left and hit "Generate pack list".</p>
+      </div>
+      <div id="results-content" style="display:none"></div>
+    </div>
+  </div>
+</section>
+<section id="tab-lists" class="tab-panel">
+  <div class="page-head"><div><h2>Saved lists</h2><p>Open a list to tick off gear as you pack.</p></div></div>
+  <div id="saved-lists-view">
+    <div class="empty-state" id="lists-empty">
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><rect x="8" y="8" width="32" height="36" rx="4" stroke="#8A9E98" stroke-width="2"/><path d="M16 20h16M16 27h10M16 34h7" stroke="#8A9E98" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <h3>No saved lists yet</h3><p>Generate a list and save it &#8212; it will appear here, ready to pack against.</p>
+    </div>
+    <div id="lists-grid" class="lists-grid" style="display:none"></div>
+  </div>
+  <div id="list-detail-view" style="display:none">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+      <button class="btn btn-secondary" id="btn-back-to-lists"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>All lists</button>
+      <button class="btn btn-danger" id="btn-delete-list">Delete list</button>
+    </div>
+    <div id="list-detail-content"></div>
+  </div>
+</section>
+</main>
+</div>
+<div id="toast"></div>
+<div class="modal-backdrop" id="modal-backdrop" style="display:none">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modal-title">Add gear item</h3><button class="modal-close" id="modal-close">&#215;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-row"><label for="item-type">Type</label>
+        <select id="item-type"><option value="gear">Gear</option><option value="container">Container / bag</option></select>
+      </div>
+      <div class="form-row"><label for="item-name">Name</label><input type="text" id="item-name" placeholder="e.g. Sleeping bag -5&deg;C"></div>
+      <div class="form-row-2">
+        <div><label for="item-category">Category</label><select id="item-category"></select></div>
+        <div><label for="item-activity">Activity</label>
+          <select id="item-activity"><option value="all">All activities</option><option value="hiking">Hiking only</option><option value="cycling">Cycling only</option></select>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div><label for="item-weight">Weight (grams)</label><input type="number" id="item-weight" placeholder="Leave blank if unknown" min="0"></div>
+        <div><label for="item-volume">Volume (litres)</label><input type="number" id="item-volume" placeholder="Leave blank if unknown" min="0" step="0.1"></div>
+      </div>
+      <div id="gear-only-fields">
+        <div class="form-row"><label for="item-sleep">Sleep context</label>
+          <select id="item-sleep"><option value="all">All sleep types</option><option value="tent">Tent only</option><option value="indoor">Indoor only</option></select>
+        </div>
+        <div class="form-row"><label for="item-temp-type">Temperature condition</label>
+          <select id="item-temp-type">
+            <option value="none">No temperature condition</option>
+            <option value="suitable_down_to">Suitable down to X&deg;C (sleeping bag, pad)</option>
+            <option value="pack_when_below">Pack when below X&deg;C (warm clothing, insulation)</option>
+          </select>
+          <div class="hint">Sleeping bags: included when their rating &le; min night temp. Warm layers: included when night temp drops below the threshold.</div>
+        </div>
+        <div class="form-row" id="temp-value-row" style="display:none">
+          <label for="item-temp-value">Temperature threshold (&deg;C)</label>
+          <input type="number" id="item-temp-value" placeholder="e.g. -5 or 10" step="1">
+        </div>
+        <div class="form-row">
+          <label class="checkbox-row">
+            <input type="checkbox" id="item-shareable">
+            <span>Shareable &#8212; one item can serve the whole group</span>
+          </label>
+        </div>
+      </div>
+      <div class="form-row"><label for="item-notes">Notes</label><textarea id="item-notes" placeholder="Optional notes&#8230;"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" id="btn-cancel">Cancel</button>
+      <button class="btn btn-primary" id="btn-save-item">Save item</button>
+    </div>
+  </div>
+</div>
+<script>
+const GEAR_CATS=['Sleep','Clothing','Cooking','Water','Navigation','Safety','Hygiene','Electronics','Hiking','Cycling','Tools','Food','Other'];
+const CONT_CATS=['Backpack','Daypack','Pannier','Handlebar bag','Saddle bag','Stuff sack','Dry bag','Tote / other'];
+function uuid(){return crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)}
+function loadItems(){return JSON.parse(localStorage.getItem('pw_items')||'[]')}
+function saveItems(x){localStorage.setItem('pw_items',JSON.stringify(x))}
+function loadLists(){return JSON.parse(localStorage.getItem('pw_lists')||'[]')}
+function saveLists(x){localStorage.setItem('pw_lists',JSON.stringify(x))}
+const SAMPLE=[
+{id:uuid(),itemType:'gear',name:'Sleeping bag −10°C',category:'Sleep',weight:1200,volume:4,tempConditionType:'suitable_down_to',tempConditionValue:-10,activityType:'all',sleepType:'tent',shareable:false,notes:'Down, water-resistant'},
+{id:uuid(),itemType:'gear',name:'Sleeping bag +5°C (summer)',category:'Sleep',weight:750,volume:2.5,tempConditionType:'suitable_down_to',tempConditionValue:5,activityType:'all',sleepType:'tent',shareable:false,notes:'Synthetic, light'},
+{id:uuid(),itemType:'gear',name:'Inflatable sleeping pad',category:'Sleep',weight:460,volume:1.5,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'tent',shareable:false,notes:'R-value 4.5'},
+{id:uuid(),itemType:'gear',name:'Tent (2-person)',category:'Sleep',weight:2200,volume:5,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'tent',shareable:true,notes:'Freestanding double-wall'},
+{id:uuid(),itemType:'gear',name:'Tent footprint',category:'Sleep',weight:300,volume:1,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'tent',shareable:true,notes:''},
+{id:uuid(),itemType:'gear',name:'Rain jacket',category:'Clothing',weight:380,volume:0.8,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:false,notes:'3-layer waterproof'},
+{id:uuid(),itemType:'gear',name:'Fleece jacket',category:'Clothing',weight:490,volume:1.2,tempConditionType:'pack_when_below',tempConditionValue:14,activityType:'all',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Down jacket',category:'Clothing',weight:380,volume:1,tempConditionType:'pack_when_below',tempConditionValue:5,activityType:'all',sleepType:'all',shareable:false,notes:'800-fill'},
+{id:uuid(),itemType:'gear',name:'Merino base layer top',category:'Clothing',weight:200,volume:0.4,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Merino base layer bottom',category:'Clothing',weight:180,volume:0.4,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Hiking pants',category:'Clothing',weight:340,volume:0.6,tempConditionType:'none',tempConditionValue:null,activityType:'hiking',sleepType:'all',shareable:false,notes:'Quick-dry'},
+{id:uuid(),itemType:'gear',name:'Cycling bib shorts',category:'Clothing',weight:260,volume:0.4,tempConditionType:'none',tempConditionValue:null,activityType:'cycling',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Cycling jersey',category:'Clothing',weight:180,volume:0.3,tempConditionType:'none',tempConditionValue:null,activityType:'cycling',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Cycling gloves (winter)',category:'Clothing',weight:90,volume:0.2,tempConditionType:'pack_when_below',tempConditionValue:12,activityType:'cycling',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Warm hat',category:'Clothing',weight:65,volume:0.2,tempConditionType:'pack_when_below',tempConditionValue:10,activityType:'all',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Buff / neck gaiter',category:'Clothing',weight:50,volume:0.1,tempConditionType:'pack_when_below',tempConditionValue:12,activityType:'all',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Sun hat',category:'Clothing',weight:80,volume:0.3,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Hiking boots',category:'Clothing',weight:1100,volume:2,tempConditionType:'none',tempConditionValue:null,activityType:'hiking',sleepType:'all',shareable:false,notes:'Mid-cut, waterproof'},
+{id:uuid(),itemType:'gear',name:'Cycling shoes',category:'Clothing',weight:850,volume:1.8,tempConditionType:'none',tempConditionValue:null,activityType:'cycling',sleepType:'all',shareable:false,notes:'SPD clipless'},
+{id:uuid(),itemType:'gear',name:'Camp sandals',category:'Clothing',weight:400,volume:1,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'tent',shareable:false,notes:'For camp and river crossings'},
+{id:uuid(),itemType:'gear',name:'Camping stove',category:'Cooking',weight:110,volume:0.5,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'tent',shareable:true,notes:'Canister type'},
+{id:uuid(),itemType:'gear',name:'Fuel canister',category:'Cooking',weight:230,volume:0.5,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'tent',shareable:true,notes:'230g'},
+{id:uuid(),itemType:'gear',name:'Titanium pot 1L',category:'Cooking',weight:155,volume:1,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'tent',shareable:true,notes:''},
+{id:uuid(),itemType:'gear',name:'Spork',category:'Cooking',weight:30,volume:0.1,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'tent',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Lighter',category:'Cooking',weight:20,volume:0.1,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'tent',shareable:true,notes:''},
+{id:uuid(),itemType:'gear',name:'Water bottle 1L',category:'Water',weight:180,volume:1,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:false,notes:'BPA-free'},
+{id:uuid(),itemType:'gear',name:'Water filter',category:'Water',weight:60,volume:0.2,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'tent',shareable:true,notes:'Squeeze type'},
+{id:uuid(),itemType:'gear',name:'Soft flask 2L',category:'Water',weight:50,volume:0.1,tempConditionType:'none',tempConditionValue:null,activityType:'hiking',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Headlamp',category:'Navigation',weight:85,volume:0.2,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:false,notes:'300 lm, rechargeable'},
+{id:uuid(),itemType:'gear',name:'Topographic map',category:'Navigation',weight:80,volume:0.3,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:true,notes:''},
+{id:uuid(),itemType:'gear',name:'Compass',category:'Navigation',weight:25,volume:0.1,tempConditionType:'none',tempConditionValue:null,activityType:'hiking',sleepType:'all',shareable:true,notes:''},
+{id:uuid(),itemType:'gear',name:'First aid kit',category:'Safety',weight:150,volume:0.5,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:true,notes:''},
+{id:uuid(),itemType:'gear',name:'Emergency whistle',category:'Safety',weight:15,volume:0.1,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Emergency bivvy',category:'Safety',weight:50,volume:0.2,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Toothbrush and toothpaste',category:'Hygiene',weight:75,volume:0.2,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Biodegradable soap',category:'Hygiene',weight:60,volume:0.2,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'tent',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Toilet paper',category:'Hygiene',weight:80,volume:0.3,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'tent',shareable:true,notes:''},
+{id:uuid(),itemType:'gear',name:'Trowel',category:'Hygiene',weight:60,volume:0.2,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'tent',shareable:true,notes:'Leave no trace'},
+{id:uuid(),itemType:'gear',name:'Sunscreen',category:'Hygiene',weight:100,volume:0.1,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:true,notes:'SPF 50'},
+{id:uuid(),itemType:'gear',name:'Insect repellent',category:'Hygiene',weight:80,volume:0.1,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'tent',shareable:true,notes:''},
+{id:uuid(),itemType:'gear',name:'Power bank 10000mAh',category:'Electronics',weight:230,volume:0.3,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:true,notes:''},
+{id:uuid(),itemType:'gear',name:'USB-C charging cable',category:'Electronics',weight:60,volume:0.1,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:true,notes:''},
+{id:uuid(),itemType:'gear',name:'Trekking poles',category:'Hiking',weight:480,volume:1,tempConditionType:'none',tempConditionValue:null,activityType:'hiking',sleepType:'all',shareable:false,notes:'Carbon, foldable'},
+{id:uuid(),itemType:'gear',name:'Gaiters',category:'Hiking',weight:160,volume:0.4,tempConditionType:'none',tempConditionValue:null,activityType:'hiking',sleepType:'all',shareable:false,notes:'Low gaiters'},
+{id:uuid(),itemType:'gear',name:'Bike helmet',category:'Cycling',weight:280,volume:3,tempConditionType:'none',tempConditionValue:null,activityType:'cycling',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Bike lights (front + rear)',category:'Cycling',weight:180,volume:0.4,tempConditionType:'none',tempConditionValue:null,activityType:'cycling',sleepType:'all',shareable:false,notes:'Rechargeable'},
+{id:uuid(),itemType:'gear',name:'Bike lock',category:'Cycling',weight:300,volume:0.6,tempConditionType:'none',tempConditionValue:null,activityType:'cycling',sleepType:'all',shareable:true,notes:'Folding lock'},
+{id:uuid(),itemType:'gear',name:'Inner tube x2',category:'Cycling',weight:180,volume:0.4,tempConditionType:'none',tempConditionValue:null,activityType:'cycling',sleepType:'all',shareable:false,notes:'700c'},
+{id:uuid(),itemType:'gear',name:'Tire levers',category:'Cycling',weight:30,volume:0.1,tempConditionType:'none',tempConditionValue:null,activityType:'cycling',sleepType:'all',shareable:true,notes:''},
+{id:uuid(),itemType:'gear',name:'Mini pump',category:'Cycling',weight:90,volume:0.3,tempConditionType:'none',tempConditionValue:null,activityType:'cycling',sleepType:'all',shareable:true,notes:''},
+{id:uuid(),itemType:'gear',name:'Chain lube',category:'Cycling',weight:60,volume:0.1,tempConditionType:'none',tempConditionValue:null,activityType:'cycling',sleepType:'all',shareable:true,notes:''},
+{id:uuid(),itemType:'gear',name:'Bike multi-tool',category:'Tools',weight:120,volume:0.2,tempConditionType:'none',tempConditionValue:null,activityType:'cycling',sleepType:'all',shareable:true,notes:''},
+{id:uuid(),itemType:'gear',name:'Pocket knife',category:'Tools',weight:80,volume:0.2,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'gear',name:'Repair kit',category:'Tools',weight:80,volume:0.2,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:true,notes:'Patches, needle, thread'},
+{id:uuid(),itemType:'container',name:'60L backpack',category:'Backpack',weight:1500,volume:60,tempConditionType:'none',tempConditionValue:null,activityType:'hiking',sleepType:'all',shareable:false,notes:'Osprey Atmos 65'},
+{id:uuid(),itemType:'container',name:'20L daypack',category:'Daypack',weight:400,volume:20,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'container',name:'Rear panniers (pair)',category:'Pannier',weight:800,volume:40,tempConditionType:'none',tempConditionValue:null,activityType:'cycling',sleepType:'all',shareable:false,notes:'Ortlieb Back-Roller'},
+{id:uuid(),itemType:'container',name:'Handlebar bag',category:'Handlebar bag',weight:180,volume:10,tempConditionType:'none',tempConditionValue:null,activityType:'cycling',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'container',name:'Saddle bag (large)',category:'Saddle bag',weight:120,volume:14,tempConditionType:'none',tempConditionValue:null,activityType:'cycling',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'container',name:'Dry bag 10L',category:'Dry bag',weight:90,volume:10,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:false,notes:''},
+{id:uuid(),itemType:'container',name:'Stuff sack (clothes)',category:'Stuff sack',weight:40,volume:8,tempConditionType:'none',tempConditionValue:null,activityType:'all',sleepType:'all',shareable:false,notes:''},
+];
+
+(function(){var stored=localStorage.getItem('pw_items');if(!stored||JSON.parse(stored).length===0)saveItems(SAMPLE);renderAll();bindEvents();})();
+function renderAll(){renderGearDB();renderSavedLists();}
+function renderGearDB(){
+  const items=loadItems(),gear=items.filter(i=>i.itemType==='gear'),containers=items.filter(i=>i.itemType==='container');
+  const gw=gear.reduce((s,i)=>s+(i.weight||0),0),cw=containers.reduce((s,i)=>s+(i.weight||0),0);
+  document.getElementById('gear-stats').innerHTML=
+    '<div class="stat"><span class="stat-value">'+gear.length+'</span><span class="stat-label">Gear items</span></div>'+
+    '<div class="stat"><span class="stat-value">'+containers.length+'</span><span class="stat-label">Containers</span></div>'+
+    '<div class="stat"><span class="stat-value">'+fmtW(gw)+'</span><span class="stat-label">Gear weight</span></div>'+
+    '<div class="stat"><span class="stat-value">'+fmtW(cw)+'</span><span class="stat-label">Container weight</span></div>';
+  const gt=document.getElementById('gear-tbody');
+  gt.innerHTML=gear.length===0?'<tr><td colspan="9"><div class="empty-state"><h3>No gear items yet</h3><p>Add items to get started.</p></div></td></tr>':
+    gear.map(i=>'<tr><td><strong>'+esc(i.name)+'</strong></td>'+
+      '<td><span class="badge '+catBadge(i.category)+'">'+esc(i.category)+'</span></td>'+
+      '<td class="w-num">'+(i.weight!=null?i.weight+'g':'&#8212;')+'</td>'+
+      '<td class="w-muted">'+(i.volume!=null?i.volume+'L':'&#8212;')+'</td>'+
+      '<td class="w-muted" style="font-size:12.5px">'+fmtTemp(i)+'</td>'+
+      '<td class="w-muted">'+actLabel(i.activityType)+'</td>'+
+      '<td class="w-muted">'+sleepLabel(i.sleepType)+'</td>'+
+      '<td>'+(i.shareable?'<span class="badge">Shared</span>':'<span style="color:var(--text-3);font-size:13px">&#8212;</span>')+'</td>'+
+      '<td><div class="td-actions">'+
+      '<button class="btn btn-ghost" onclick="editItem(&apos;'+i.id+'&apos;)">Edit</button>'+
+      '<button class="btn btn-danger" onclick="deleteItem(&apos;'+i.id+'&apos;)">Delete</button>'+
+      '</div></td></tr>'
+    ).join('');
+  const ct=document.getElementById('containers-tbody');
+  ct.innerHTML=containers.length===0?'<tr><td colspan="7"><div class="empty-state"><h3>No containers yet</h3><p>Add bags, packs, and panniers.</p></div></td></tr>':
+    containers.map(i=>'<tr><td><strong>'+esc(i.name)+'</strong></td>'+
+      '<td><span class="badge">'+esc(i.category)+'</span></td>'+
+      '<td class="w-num">'+(i.weight!=null?i.weight+'g':'&#8212;')+'</td>'+
+      '<td class="w-muted">'+(i.volume!=null?i.volume+'L':'&#8212;')+'</td>'+
+      '<td class="w-muted">'+actLabel(i.activityType)+'</td>'+
+      '<td class="w-muted" style="max-width:160px">'+esc(i.notes||'&#8212;')+'</td>'+
+      '<td><div class="td-actions">'+
+      '<button class="btn btn-ghost" onclick="editItem(&apos;'+i.id+'&apos;)">Edit</button>'+
+      '<button class="btn btn-danger" onclick="deleteItem(&apos;'+i.id+'&apos;)">Delete</button>'+
+      '</div></td></tr>'
+    ).join('');
+}
+function renderSavedLists(){
+  const lists=loadLists(),empty=document.getElementById('lists-empty'),grid=document.getElementById('lists-grid');
+  if(!lists.length){empty.style.display='';grid.style.display='none';return;}
+  empty.style.display='none';grid.style.display='';
+  grid.innerHTML=lists.map(lst=>{
+    const packed=lst.items.filter(i=>i.packed).length,total=lst.items.length,pct=total?Math.round(packed/total*100):0,t=lst.trip;
+    return '<div class="list-card" onclick="openListDetail(&apos;'+lst.id+'&apos;)">'+
+      '<div class="list-card-name">'+esc(t.name||'Unnamed trip')+'</div>'+
+      '<div class="list-card-meta"><span>&#127769; '+t.nights+' night'+(t.nights!==1?'s':'')+'</span>'+
+      '<span>'+actLabel(t.activityType)+'</span><span>'+t.minNightTemp+'&#176;C min</span>'+
+      (t.groupSize>1?'<span>&#128101; '+t.groupSize+' people</span>':'')+
+      '</div><div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div>'+
+      '<div class="progress-label">'+packed+'/'+total+' items packed</div></div>';
+  }).join('');
+}
+
+let _trip=null,_items=null;
+function generateList(){
+  const name=document.getElementById('trip-name').value.trim()||'My trip';
+  const nights=parseInt(document.getElementById('trip-nights').value)||1;
+  const group=parseInt(document.getElementById('trip-group').value)||1;
+  const sleep=document.getElementById('trip-sleep').value;
+  const activity=document.getElementById('trip-activity').value;
+  const minTemp=parseFloat(document.getElementById('trip-min-temp').value);
+  const maxTemp=parseFloat(document.getElementById('trip-max-temp').value);
+  const trip={id:uuid(),name,nights,sleepType:sleep,activityType:activity,minNightTemp:minTemp,maxDayTemp:maxTemp,groupSize:group};
+  const result=[];
+  loadItems().forEach(item=>{
+    if(item.activityType==='hiking'&&activity==='cycling')return;
+    if(item.activityType==='cycling'&&activity==='hiking')return;
+    if(item.sleepType==='tent'&&sleep==='indoor')return;
+    if(item.sleepType==='indoor'&&sleep==='tent')return;
+    if(item.tempConditionType==='suitable_down_to'&&item.tempConditionValue!=null&&item.tempConditionValue>minTemp)return;
+    if(item.tempConditionType==='pack_when_below'&&item.tempConditionValue!=null&&minTemp>=item.tempConditionValue)return;
+    result.push({gearId:item.id,name:item.name,category:item.category,weight:item.weight,
+      quantity:1,shared:item.shareable&&group>1,packed:false,isContainer:item.itemType==='container'});
+  });
+  if(!result.length){showToast('No items matched. Add gear to your database first.');return;}
+  renderResults(trip,result);
+}
+function renderResults(trip,items){
+  _trip=trip;_items=items;
+  document.getElementById('results-empty').style.display='none';
+  const content=document.getElementById('results-content');content.style.display='';
+  const containers=items.filter(i=>i.isContainer),gear=items.filter(i=>!i.isContainer);
+  const totalW=items.reduce((s,i)=>s+(i.weight||0),0),gearW=gear.reduce((s,i)=>s+(i.weight||0),0),contW=containers.reduce((s,i)=>s+(i.weight||0),0);
+  const catMap={};gear.forEach(i=>{if(!catMap[i.category])catMap[i.category]=[];catMap[i.category].push(i);});
+  let html='<div class="results-summary"><div class="s-row">'+
+    '<div class="s-item"><span class="s-val">'+items.length+'</span><span class="s-lab">items</span></div>'+
+    '<div class="s-item"><span class="s-val">'+fmtW(totalW)+'</span><span class="s-lab">total weight</span></div>'+
+    '<div class="s-item"><span class="s-val">'+fmtW(gearW)+'</span><span class="s-lab">gear</span></div>'+
+    '<div class="s-item"><span class="s-val">'+fmtW(contW)+'</span><span class="s-lab">containers</span></div>'+
+    '</div><div class="results-actions">'+
+    '<button class="btn btn-secondary" style="color:#fff;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.12)" onclick="saveGeneratedList()">Save list</button>'+
+    '</div></div>';
+  if(containers.length)html+=renderGenCat('Containers & bags',containers);
+  Object.keys(catMap).sort().forEach(cat=>{html+=renderGenCat(cat,catMap[cat]);});
+  content.innerHTML=html;
+}
+function renderGenCat(label,items){
+  const totalW=items.reduce((s,i)=>s+(i.weight||0),0);
+  return '<div class="gen-category">'+
+    '<div class="gen-cat-head"><span class="gen-cat-name">'+esc(label)+'</span>'+
+    '<span class="gen-cat-count">'+items.length+' item'+(items.length!==1?'s':'')+' &middot; '+fmtW(totalW)+'</span></div>'+
+    '<div class="gen-items">'+
+    items.map(i=>'<div class="gen-item" data-id="'+esc(i.gearId)+'">'+
+      '<span class="gen-item-name">'+esc(i.name)+'</span>'+
+      (i.shared?'<span class="gen-item-shared">shared</span>':'')+
+      '<span class="gen-item-weight">'+(i.weight!=null?i.weight+'g':'&#8212;')+'</span>'+
+      '<button class="gen-item-remove" onclick="removeGenItem(&apos;'+esc(i.gearId)+'&apos;)" title="Remove">&#215;</button>'+
+      '</div>').join('')+
+    '</div></div>';
+}
+function removeGenItem(id){if(!_items)return;_items=_items.filter(i=>i.gearId!==id);renderResults(_trip,_items);}
+function saveGeneratedList(){
+  if(!_trip||!_items)return;
+  const lists=loadLists();
+  lists.unshift({id:uuid(),trip:_trip,items:[..._items],savedAt:new Date().toISOString()});
+  saveLists(lists);renderSavedLists();showToast('List saved — find it in Saved lists.');
+}
+
+let _openListId=null;
+function openListDetail(id){
+  _openListId=id;
+  const lst=loadLists().find(l=>l.id===id);if(!lst)return;
+  document.getElementById('saved-lists-view').style.display='none';
+  document.getElementById('list-detail-view').style.display='';
+  renderListDetail(lst);
+}
+function renderListDetail(lst){
+  const t=lst.trip,packed=lst.items.filter(i=>i.packed).length,total=lst.items.length;
+  const totalW=lst.items.reduce((s,i)=>s+(i.weight||0),0);
+  const containers=lst.items.filter(i=>i.isContainer),gear=lst.items.filter(i=>!i.isContainer);
+  const catMap={};gear.forEach(i=>{if(!catMap[i.category])catMap[i.category]=[];catMap[i.category].push(i);});
+  const renderSec=(label,items)=>{
+    if(!items.length)return'';
+    return '<div class="list-category-section">'+
+      '<div class="list-cat-header">'+esc(label)+
+      '<span style="font-weight:400;color:var(--text-3);margin-left:4px">'+items.length+' items</span></div>'+
+      items.map(item=>
+        '<div class="list-check-item'+(item.packed?' packed':'')+'" id="ci-'+item.gearId+'">'+
+        '<input type="checkbox" '+(item.packed?'checked':'')+' onchange="togglePacked(&apos;'+lst.id+'&apos;,&apos;'+item.gearId+'&apos;,this.checked)">'+
+        '<span class="list-check-name">'+esc(item.name)+'</span>'+
+        (item.shared?'<span class="shared-tag">shared</span>':'')+
+        '<span class="list-check-weight">'+(item.weight!=null?item.weight+'g':'&#8212;')+'</span>'+
+        '</div>'
+      ).join('')+'</div>';
+  };
+  let body='';
+  if(containers.length)body+=renderSec('Containers & bags',containers);
+  Object.keys(catMap).sort().forEach(cat=>{body+=renderSec(cat,catMap[cat]);});
+  document.getElementById('list-detail-content').innerHTML=
+    '<div class="list-detail">'+
+    '<div class="list-detail-head"><div>'+
+    '<h3>'+esc(t.name||'Unnamed trip')+'</h3>'+
+    '<p>'+t.nights+' night'+(t.nights!==1?'s':'')+' &middot; '+actLabel(t.activityType)+' &middot; '+sleepLabel(t.sleepType)+' &middot; min '+t.minNightTemp+'&#176;C'+(t.groupSize>1?' &middot; '+t.groupSize+' people':'')+'</p></div>'+
+    '<div style="text-align:right;flex-shrink:0">'+
+    '<div style="font-size:22px;font-weight:700;line-height:1.1" id="packed-count">'+packed+'/'+total+'</div>'+
+    '<div style="font-size:13px;color:var(--sage-300);margin-top:2px">items packed</div>'+
+    '<div style="font-size:13px;color:var(--sage-300);margin-top:4px">'+fmtW(totalW)+' total</div>'+
+    '</div></div><div class="list-detail-body">'+body+'</div></div>';
+}
+function togglePacked(listId,gearId,packed){
+  const lists=loadLists(),lst=lists.find(l=>l.id===listId);if(!lst)return;
+  const item=lst.items.find(i=>i.gearId===gearId);if(item)item.packed=packed;
+  saveLists(lists);
+  const row=document.getElementById('ci-'+gearId);if(row)row.classList.toggle('packed',packed);
+  const p2=lst.items.filter(i=>i.packed).length,tot=lst.items.length;
+  const el=document.getElementById('packed-count');if(el)el.textContent=p2+'/'+tot;
+}
+function deleteCurrentList(){
+  if(!_openListId||!confirm('Delete this list? This cannot be undone.'))return;
+  saveLists(loadLists().filter(l=>l.id!==_openListId));
+  _openListId=null;backToLists();renderSavedLists();showToast('List deleted.');
+}
+function backToLists(){
+  document.getElementById('list-detail-view').style.display='none';
+  document.getElementById('saved-lists-view').style.display='';
+  _openListId=null;
+}
+
+function openModal(id){
+  const bd=document.getElementById('modal-backdrop');
+  bd.style.display='flex';requestAnimationFrame(()=>bd.classList.add('open'));
+  if(id){
+    const item=loadItems().find(i=>i.id===id);if(!item)return;
+    document.getElementById('modal-title').textContent='Edit item';
+    document.getElementById('edit-id').value=id;
+    document.getElementById('item-type').value=item.itemType;
+    updateCatOpts(item.itemType);
+    document.getElementById('item-name').value=item.name;
+    document.getElementById('item-category').value=item.category;
+    document.getElementById('item-activity').value=item.activityType||'all';
+    document.getElementById('item-weight').value=item.weight!=null?item.weight:'';
+    document.getElementById('item-volume').value=item.volume!=null?item.volume:'';
+    document.getElementById('item-sleep').value=item.sleepType||'all';
+    document.getElementById('item-temp-type').value=item.tempConditionType||'none';
+    document.getElementById('item-temp-value').value=item.tempConditionValue!=null?item.tempConditionValue:'';
+    document.getElementById('item-shareable').checked=!!item.shareable;
+    document.getElementById('item-notes').value=item.notes||'';
+    toggleTempRow(item.tempConditionType||'none');toggleGearFields(item.itemType);
+  } else {
+    document.getElementById('modal-title').textContent='Add item';
+    ['edit-id','item-name','item-weight','item-volume','item-temp-value','item-notes'].forEach(id2=>document.getElementById(id2).value='');
+    document.getElementById('item-type').value='gear';
+    document.getElementById('item-activity').value='all';
+    document.getElementById('item-sleep').value='all';
+    document.getElementById('item-temp-type').value='none';
+    document.getElementById('item-shareable').checked=false;
+    toggleTempRow('none');toggleGearFields('gear');updateCatOpts('gear');
+  }
+}
+function closeModal(){const bd=document.getElementById('modal-backdrop');bd.classList.remove('open');setTimeout(()=>bd.style.display='none',200);}
+function updateCatOpts(type){
+  type=type||document.getElementById('item-type').value;
+  document.getElementById('item-category').innerHTML=(type==='container'?CONT_CATS:GEAR_CATS).map(c=>'<option value="'+c+'">'+c+'</option>').join('');
+}
+function toggleTempRow(type){document.getElementById('temp-value-row').style.display=type==='none'?'none':'';}
+function toggleGearFields(type){document.getElementById('gear-only-fields').style.display=type==='container'?'none':'';}
+function editItem(id){openModal(id);}
+function deleteItem(id){
+  if(!confirm('Delete this item?'))return;
+  saveItems(loadItems().filter(i=>i.id!==id));renderGearDB();showToast('Item deleted.');
+}
+function saveItem(){
+  const id=document.getElementById('edit-id').value,type=document.getElementById('item-type').value;
+  const name=document.getElementById('item-name').value.trim();
+  if(!name){alert('Please enter a name.');return;}
+  const tempType=document.getElementById('item-temp-type').value;
+  const tvRaw=document.getElementById('item-temp-value').value;
+  const item={
+    id:id||uuid(),itemType:type,name,
+    category:document.getElementById('item-category').value,
+    weight:document.getElementById('item-weight').value!==''?parseFloat(document.getElementById('item-weight').value):null,
+    volume:document.getElementById('item-volume').value!==''?parseFloat(document.getElementById('item-volume').value):null,
+    tempConditionType:type==='container'?'none':tempType,
+    tempConditionValue:type==='container'?null:(tvRaw!==''?parseFloat(tvRaw):null),
+    activityType:document.getElementById('item-activity').value,
+    sleepType:type==='container'?'all':document.getElementById('item-sleep').value,
+    shareable:type==='container'?false:document.getElementById('item-shareable').checked,
+    notes:document.getElementById('item-notes').value.trim()
+  };
+  let items=loadItems();
+  if(id){items=items.map(i=>i.id===id?item:i);}else{items.push(item);}
+  saveItems(items);renderGearDB();closeModal();showToast(id?'Item updated.':'Item added to database.');
+}
+function bindEvents(){
+  document.querySelectorAll('.nav-tab').forEach(btn=>btn.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  }));
+  document.querySelectorAll('#gear-subtabs .subtab').forEach(btn=>btn.addEventListener('click',()=>{
+    document.querySelectorAll('#gear-subtabs .subtab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');const t=btn.dataset.subtab;
+    document.getElementById('subtab-gear-items').style.display=t==='gear-items'?'':'none';
+    document.getElementById('subtab-containers').style.display=t==='containers'?'':'none';
+  }));
+  document.getElementById('btn-add-item').addEventListener('click',()=>openModal());
+  document.getElementById('modal-close').addEventListener('click',closeModal);
+  document.getElementById('btn-cancel').addEventListener('click',closeModal);
+  document.getElementById('modal-backdrop').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+  document.getElementById('btn-save-item').addEventListener('click',saveItem);
+  document.getElementById('item-type').addEventListener('change',e=>{updateCatOpts(e.target.value);toggleGearFields(e.target.value);});
+  document.getElementById('item-temp-type').addEventListener('change',e=>toggleTempRow(e.target.value));
+  document.getElementById('btn-generate').addEventListener('click',generateList);
+  document.getElementById('btn-back-to-lists').addEventListener('click',backToLists);
+  document.getElementById('btn-delete-list').addEventListener('click',deleteCurrentList);
+}
+function fmtW(g){if(!g)return'0g';return g>=1000?(g/1000).toFixed(g%1000===0?0:1)+'kg':g+'g';}
+function fmtTemp(i){
+  if(i.tempConditionType==='none'||i.tempConditionValue==null)return'&#8212;';
+  if(i.tempConditionType==='suitable_down_to')return'Down to '+i.tempConditionValue+'&#176;C';
+  return'Below '+i.tempConditionValue+'&#176;C';
+}
+function actLabel(v){return{all:'All',hiking:'Hiking',cycling:'Cycling',both:'Both'}[v]||v;}
+function sleepLabel(v){return{all:'All',tent:'Tent',indoor:'Indoor',mixed:'Mixed'}[v]||v;}
+function catBadge(c){return{Cycling:'badge-cycling',Hiking:'badge-hiking',Sleep:'badge-sleep',Safety:'badge-safety'}[c]||'';}
+function esc(s){if(s==null)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+let _tt;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),3000);}
+window.editItem=editItem;window.deleteItem=deleteItem;window.removeGenItem=removeGenItem;
+window.saveGeneratedList=saveGeneratedList;window.openListDetail=openListDetail;window.togglePacked=togglePacked;
+</script>
+</body>
+</html>
